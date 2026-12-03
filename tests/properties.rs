@@ -103,7 +103,7 @@ fn op() -> impl Strategy<Value = Op> {
         (index.clone(), word()).prop_map(|(at, word)| Op::ReplaceNote(at, word)),
         index.clone().prop_map(Op::InsertRow),
         index.clone().prop_map(Op::RemoveRow),
-        (index.clone(), index.clone()).prop_map(|(from, to)| Op::MoveRow(from, to)),
+        (index.clone(), index).prop_map(|(from, to)| Op::MoveRow(from, to)),
         prop::collection::vec(any::<usize>(), 8).prop_map(Op::ReorderRows),
         prop::sample::select(&[0_usize, 2, 4][..]).prop_map(Op::Reindent),
         Just(Op::ReorderRoot),

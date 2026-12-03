@@ -197,7 +197,7 @@ fn a_flow_item_is_quoted_by_the_flow_rule() {
         .replace_text(&tags.clone().index(1), "it's [z]", TextStyle::Folded)
         .unwrap();
     document
-        .replace_text(&tags.clone().index(2), "a: b", TextStyle::Line)
+        .replace_text(&tags.index(2), "a: b", TextStyle::Line)
         .unwrap();
     assert_eq!(
         document.as_str(),
