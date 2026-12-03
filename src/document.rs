@@ -890,7 +890,7 @@ mod tests {
         "};
         let mut document = Document::parse(source).unwrap();
         let broken = document.commit_splice(0, 4, "a: [1");
-        assert!(matches!(broken, Err(Error::Invalid { .. })));
+        assert!(matches!(broken, Err(Error::Invalid { message: _ })));
         assert_eq!(document.as_str(), source);
     }
 }
