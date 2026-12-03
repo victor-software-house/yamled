@@ -371,6 +371,7 @@ fn line_style_turns_a_block_item_into_one_line() {
         )
         .unwrap();
     document
+        // ast-grep-ignore: no-escaped-newline
         .replace_text(&notes.clone().index(1), "first\nsecond", TextStyle::Line)
         .unwrap();
     document
@@ -1247,6 +1248,7 @@ fn a_node_that_keeps_its_trailing_lines_moves_with_them() {
           - id: A-2
     "};
     let rows = root().key("rows");
+    // ast-grep-ignore: no-escaped-newline
     let moved = serde_json::json!({"rows": [{"id": "A-2"}, {"note": "kept\n\n"}]});
     let mut document = doc(source);
     let row = document.take(&rows.clone().index(0)).unwrap();
@@ -1288,6 +1290,7 @@ fn a_kept_scalar_whose_text_starts_with_blank_lines_moves_whole() {
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
     assert_eq!(
         read,
+        // ast-grep-ignore: no-escaped-newline
         serde_json::json!({"rows": [{"id": "A-2"}, {"note": "\nkept\n\n"}]})
     );
 }
@@ -1389,6 +1392,7 @@ fn a_kept_scalar_is_replaced_with_the_blank_lines_it_owns() {
         next: 1
     "});
     document
+        // ast-grep-ignore: no-escaped-newline
         .replace_text(&root().key("keep"), "new\n\n", TextStyle::Auto)
         .unwrap();
     let expected = indoc! {"
@@ -1619,6 +1623,7 @@ fn an_item_added_after_kept_lines_leaves_them_to_their_item() {
     "});
     let notes = root().key("notes");
     document
+        // ast-grep-ignore: no-escaped-newline
         .push_text(&notes, "two trailing\n\n", TextStyle::Literal)
         .unwrap();
     document.push_text(&notes, "last", TextStyle::Auto).unwrap();
@@ -1626,6 +1631,7 @@ fn an_item_added_after_kept_lines_leaves_them_to_their_item() {
         .push_text(&notes, "after", TextStyle::Auto)
         .unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], ["two trailing\n\n", "last", "after"]);
 }
 
@@ -1637,10 +1643,12 @@ fn a_blank_line_between_items_is_not_added_to_kept_lines() {
     "})
     .with_spacing(Spacing::Blank);
     document
+        // ast-grep-ignore: no-escaped-newline
         .push_text(&notes, "kept\n\n", TextStyle::Literal)
         .unwrap();
     document.push_text(&notes, "last", TextStyle::Auto).unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], ["kept\n\n", "last"]);
 
     let mut document = doc(indoc! {"
@@ -1649,9 +1657,11 @@ fn a_blank_line_between_items_is_not_added_to_kept_lines() {
     "})
     .with_spacing(Spacing::Blank);
     document
+        // ast-grep-ignore: no-escaped-newline
         .insert_item_text(&notes, 0, "kept\n\n", TextStyle::Literal)
         .unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], ["kept\n\n", "last"]);
 }
 
@@ -1669,6 +1679,7 @@ fn an_item_that_keeps_its_lines_moves_with_them() {
     let item = document.take(&notes.clone().index(1)).unwrap();
     document.put(&notes, 0, &item).unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a", "c"]));
 
     let mut document = doc(indoc! {"
@@ -1682,6 +1693,7 @@ fn an_item_that_keeps_its_lines_moves_with_them() {
     let item = document.take(&notes.clone().index(1)).unwrap();
     document.put(&notes, 0, &item).unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a"]));
     assert_eq!(read["other"], 1);
 }
@@ -1702,6 +1714,7 @@ fn a_reorder_drops_the_blank_lines_a_kept_item_would_absorb() {
         .reorder(&notes, &[Segment::Index(1), Segment::Index(0)])
         .unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a", "c"]));
 
     let mut document = doc(indoc! {"
@@ -1750,6 +1763,7 @@ fn a_key_inserted_after_a_kept_scalar_goes_after_its_lines() {
         .insert(&root(), "new", "v", Position::After("a"))
         .unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(read["a"], "x\n\n");
     assert_eq!(read["new"], "v");
 }
@@ -1764,6 +1778,7 @@ fn an_owned_item_includes_the_lines_its_last_scalar_keeps() {
     "};
     let document = doc(source);
     let owned = document.node(&root().index(0)).unwrap().owned();
+    // ast-grep-ignore: no-escaped-newline
     assert_eq!(&source[owned.start..owned.end], "- a: |+\n    x\n\n");
 }
 

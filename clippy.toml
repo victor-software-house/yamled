@@ -1,8 +1,9 @@
 avoid-breaking-exported-api = false
+# Use an enum or two methods in place of a bool arg.
+# Call sites stay clear, and the compiler checks new modes.
+# Pre-existing functions in yamled take one bool parameter.
+max-fn-params-bools = 1
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+allow-panic-in-tests = true
 allow-print-in-tests = true
-disallowed-macros = [
-    { path = "core::concat", reason = "use formatdoc/indoc for multiline strings" },
-    { path = "std::concat", reason = "use formatdoc/indoc for multiline strings" },
-]

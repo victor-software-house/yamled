@@ -108,11 +108,13 @@ fn replace_each_scalar(case: &str, source: &str, document: &Document, tally: &mu
                 assert!(
                     text.starts_with(&source[..owned.start])
                         && text.ends_with(&source[owned.end..]),
+                    // ast-grep-ignore: no-escaped-newline
                     "{case} {pointer}: bytes outside the node changed:\n{text}"
                 );
                 assert_eq!(
                     read(text).as_ref(),
                     Some(&root),
+                    // ast-grep-ignore: no-escaped-newline
                     "{case} {pointer}: the value changed:\n{text}"
                 );
                 tally.replaced += 1;

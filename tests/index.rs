@@ -259,6 +259,7 @@ fn an_alias_as_a_key_is_left_out() {
 
 #[test]
 fn a_node_that_is_no_mapping_has_no_entries() {
+    // ast-grep-ignore: no-escaped-newline
     let document = Document::parse("- a\n- b\n").unwrap();
     assert_eq!(keys(&document, &Path::root()), Vec::<String>::new());
     let document = Document::parse("a: 1\n").unwrap();
