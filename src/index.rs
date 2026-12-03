@@ -189,10 +189,10 @@ impl Builder {
             return;
         }
         let range = match style {
-            ScalarStyle::Literal | ScalarStyle::Folded => match block_header(source, start) {
-                Some(header) => header..block_end(source, header, end),
-                None => start..trim_end(source, start, end),
-            },
+            ScalarStyle::Literal | ScalarStyle::Folded => block_header(source, start).map_or_else(
+                || start..trim_end(source, start, end),
+                |header| header..block_end(source, header, end),
+            ),
             ScalarStyle::Plain | ScalarStyle::SingleQuoted | ScalarStyle::DoubleQuoted => {
                 start..trim_end(source, start, end)
             }

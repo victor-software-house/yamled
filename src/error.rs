@@ -74,31 +74,28 @@ pub enum Error {
 }
 
 impl fmt::Display for Error {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Parse {
                 line,
                 column,
                 message,
-            } => write!(formatter, "line {line}, column {column}: {message}"),
-            Self::Pointer { pointer } => write!(formatter, "{pointer:?} is not a JSON pointer"),
-            Self::NoNode { path } => write!(formatter, "no node at {path}"),
+            } => write!(f, "line {line}, column {column}: {message}"),
+            Self::Pointer { pointer } => write!(f, "{pointer:?} is not a JSON pointer"),
+            Self::NoNode { path } => write!(f, "no node at {path}"),
             Self::WrongKind { path, expected } => {
-                write!(formatter, "the node at {path} is not {expected}")
+                write!(f, "the node at {path} is not {expected}")
             }
-            Self::KeyExists { path } => write!(formatter, "{path} already exists"),
-            Self::Repeated { path } => write!(formatter, "{path} is named twice"),
+            Self::KeyExists { path } => write!(f, "{path} already exists"),
+            Self::Repeated { path } => write!(f, "{path} is named twice"),
             Self::TagMismatch { path, tag } => {
-                write!(
-                    formatter,
-                    "at {path}: the tag {tag} does not fit the new value"
-                )
+                write!(f, "at {path}: the tag {tag} does not fit the new value")
             }
-            Self::Unsupported { path, what } => write!(formatter, "at {path}: cannot {what} yet"),
-            Self::Invalid { message } => write!(formatter, "the edit would not parse: {message}"),
+            Self::Unsupported { path, what } => write!(f, "at {path}: cannot {what} yet"),
+            Self::Invalid { message } => write!(f, "the edit would not parse: {message}"),
             #[cfg(feature = "serde")]
             Self::Serialize { message } => {
-                write!(formatter, "cannot serialize the value: {message}")
+                write!(f, "cannot serialize the value: {message}")
             }
         }
     }

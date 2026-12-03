@@ -7,7 +7,7 @@ use std::{env, fs};
 
 use granit_parser::{Event, Parser};
 use proptest::prelude::*;
-use proptest::test_runner::{Config, TestCaseError, TestRunner};
+use proptest::test_runner::{Config, TestRunner};
 
 use super::scan::Scan;
 use super::{Context, proven};
@@ -46,6 +46,7 @@ fn assert_agrees<'a>(values: impl IntoIterator<Item = &'a str>, source: &str) {
         found.extend(disagreements(value));
     }
     eprintln!("{source}: {seen} strings");
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert!(found.is_empty(), "{source}:\n{}", found.join("\n"));
 }
 
@@ -170,6 +171,7 @@ const QUOTED: &[&str] = &[
     "[a",
     "{a",
     ",a",
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     "a\nb",
     "\u{1}",
     "a\u{2028}b",

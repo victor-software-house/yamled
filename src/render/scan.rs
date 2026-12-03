@@ -145,10 +145,10 @@ fn escaped(bytes: &[u8]) -> bool {
 /// space. Text of line breaks alone keeps them only with `|+`, at two or
 /// more.
 fn literal_reads_back(bytes: &[u8]) -> bool {
-    match bytes.iter().position(|&byte| byte != b'\n') {
-        Some(first) => first == 0 || bytes[first] != b' ',
-        None => bytes.len() >= 2,
-    }
+    bytes
+        .iter()
+        .position(|&byte| byte != b'\n')
+        .map_or(bytes.len() >= 2, |first| first == 0 || bytes[first] != b' ')
 }
 
 /// Whether the reader resolves plain text to a string: not `~`, `null`,
