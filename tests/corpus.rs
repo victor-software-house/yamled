@@ -108,18 +108,20 @@ fn replace_each_scalar(case: &str, source: &str, document: &Document, tally: &mu
                 assert!(
                     text.starts_with(&source[..owned.start])
                         && text.ends_with(&source[owned.end..]),
-                    // ast-grep-ignore: no-escaped-newline
+                    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
                     "{case} {pointer}: bytes outside the node changed:\n{text}"
                 );
                 assert_eq!(
                     read(text).as_ref(),
                     Some(&root),
-                    // ast-grep-ignore: no-escaped-newline
+                    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
                     "{case} {pointer}: the value changed:\n{text}"
                 );
                 tally.replaced += 1;
             }
-            Err(Error::Unsupported { .. } | Error::TagMismatch { .. }) => tally.unsupported += 1,
+            Err(
+                Error::Unsupported { path: _, what: _ } | Error::TagMismatch { path: _, tag: _ },
+            ) => tally.unsupported += 1,
             Err(error) => panic!("{case} {pointer}: {error}"),
         }
     }

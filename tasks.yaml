@@ -26,6 +26,20 @@ queue:
     plan: openspec/changes/list-entries/proposal.md
     notes:
       - "2026-11-11, HKR-049 in hakkiri needs it: ctl-core lists the top-level entries of front matter through this method, with serde-saphyr's typing, instead of a line reader in hakkiri."
+
+  - id: YMD-014
+    title: Resolve deferred template v0.0.175 Rust lint baselines and ast-grep ignores
+    scope: .copier-answers.yml, structure-baseline.toml, clippy.toml, src/, tests/
+    outcome: >-
+      All template v0.0.175 Rust pattern, structure, and clippy rules pass at default
+      settings with no pre-existing suppressions.
+    blocked_by: []
+    acceptance:
+      - 'Every ast-grep-ignore comment and clippy.toml max-fn-params-bools override added in PR #93 is resolved and removed.'
+      - structure-baseline.toml is empty and all .copier-answers.yml Rust rule overrides return to template defaults.
+    notes:
+      - 'Tracks deferred baselines from template v0.0.175 rollout (PR #93): rust_single_integration_binary=false, rust_no_escaped_quote=false, rust_placeholder_names=false, rust_inline_snapshot_max_lines=30.'
+      - Tracks src/document.rs (877 lines) in structure-baseline.toml, clippy.toml max-fn-params-bools=1 override, and 26 scoped ast-grep-ignore comments (no-escaped-newline).
 archive:
   - id: YMD-012
     title: Only the operator merges the Version PR

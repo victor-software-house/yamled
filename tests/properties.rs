@@ -4,7 +4,7 @@
 //! unchanged.
 
 use proptest::prelude::*;
-use proptest::test_runner::{TestCaseError, TestRunner};
+use proptest::test_runner::TestRunner;
 use serde_json::{Value, json};
 use yamled::{Document, Error, Path, Segment};
 
@@ -24,7 +24,7 @@ const WORDS: &[&str] = &[
     "a, b",
     "[x]",
     "- dash",
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     "two\nlines",
     "ünïcode —",
 ];
@@ -182,7 +182,7 @@ fn model(ledger: &Ledger) -> Value {
 fn read(source: &str) -> Value {
     let options = serde_saphyr::options! { strict_booleans: true };
     serde_saphyr::from_str_with_options(source, options)
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .unwrap_or_else(|error| panic!("the edited text does not read: {error}\n{source}"))
 }
 
@@ -296,7 +296,7 @@ fn scope(op: &Op) -> Option<Path> {
 /// A failed case, with the edit and the text before and after it.
 fn failure(op: &Op, why: &str, before: &str, after: &str) -> TestCaseError {
     TestCaseError::fail(format!(
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         "{op:?} {why}\n--- before\n{before}--- after\n{after}"
     ))
 }
@@ -305,14 +305,14 @@ fn check(ledger: &Ledger, ops: &[Op]) -> Result<(), TestCaseError> {
     let source = render(ledger);
     let mut document = Document::parse(source.as_str()).map_err(|error| {
         TestCaseError::fail(format!(
-            // ast-grep-ignore: no-escaped-newline
+            // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
             "generated ledger does not parse: {error}\n{source}"
         ))
     })?;
     let mut expected = model(ledger);
     if read(document.as_str()) != expected {
         return Err(TestCaseError::fail(format!(
-            // ast-grep-ignore: no-escaped-newline
+            // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
             "the generated ledger does not read as its model\n{source}"
         )));
     }
@@ -325,7 +325,12 @@ fn check(ledger: &Ledger, ops: &[Op]) -> Result<(), TestCaseError> {
             Ok(true) => {}
             Ok(false) => continue,
             Err(
-                Error::Unsupported { .. } | Error::WrongKind { .. } | Error::TagMismatch { .. },
+                Error::Unsupported { path: _, what: _ }
+                | Error::WrongKind {
+                    path: _,
+                    expected: _,
+                }
+                | Error::TagMismatch { path: _, tag: _ },
             ) => {
                 if document.as_str() != before {
                     return Err(failure(
@@ -339,7 +344,7 @@ fn check(ledger: &Ledger, ops: &[Op]) -> Result<(), TestCaseError> {
             }
             Err(error) => {
                 return Err(TestCaseError::fail(format!(
-                    // ast-grep-ignore: no-escaped-newline
+                    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
                     "{op:?} failed: {error}\n{before}"
                 )));
             }

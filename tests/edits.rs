@@ -260,7 +260,7 @@ fn a_failed_batch_leaves_the_text_unchanged() {
         batch.replace_text(&first, "two", TextStyle::Line)
     });
     assert!(
-        matches!(overlapping, Err(Error::Unsupported { .. })),
+        matches!(overlapping, Err(Error::Unsupported { path: _, what: _ })),
         "{overlapping:?}"
     );
     assert_eq!(document.as_str(), source);
@@ -268,7 +268,7 @@ fn a_failed_batch_leaves_the_text_unchanged() {
         batch.replace_text(&first, "one", TextStyle::Line)?;
         batch.replace_text(&root().key("missing"), "x", TextStyle::Line)
     });
-    assert!(failed.is_err());
+    let _ = failed.unwrap_err();
     assert_eq!(document.as_str(), source);
 }
 
@@ -280,8 +280,8 @@ enum Failure {
 }
 
 impl From<Error> for Failure {
-    fn from(error: Error) -> Self {
-        Self::Yaml(error)
+    fn from(value: Error) -> Self {
+        Self::Yaml(value)
     }
 }
 
@@ -303,7 +303,7 @@ fn a_batch_returns_the_callers_error_and_keeps_the_text() {
         Ok::<(), Failure>(())
     });
     assert!(
-        matches!(missing, Err(Failure::Yaml(Error::NoNode { .. }))),
+        matches!(missing, Err(Failure::Yaml(Error::NoNode { path: _ }))),
         "{missing:?}"
     );
 }
@@ -322,11 +322,14 @@ fn a_batch_refuses_what_its_starting_text_cannot_prove() {
         batch.insert(&row, "scope", "s", Position::End)?;
         batch.insert(&row, "scope", "s", Position::End)
     });
-    assert!(matches!(twice, Err(Error::KeyExists { .. })), "{twice:?}");
+    assert!(
+        matches!(twice, Err(Error::KeyExists { path: _ })),
+        "{twice:?}"
+    );
     assert_eq!(document.as_str(), source);
     let reindent = document.batch(|batch| batch.reindent(&root().key("list"), 4));
     assert!(
-        matches!(reindent, Err(Error::Unsupported { .. })),
+        matches!(reindent, Err(Error::Unsupported { path: _, what: _ })),
         "{reindent:?}"
     );
     assert_eq!(document.as_str(), source);
@@ -371,7 +374,7 @@ fn line_style_turns_a_block_item_into_one_line() {
         )
         .unwrap();
     document
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .replace_text(&notes.clone().index(1), "first\nsecond", TextStyle::Line)
         .unwrap();
     document
@@ -657,7 +660,7 @@ fn a_key_is_inserted_at_the_end_before_or_after_a_key() {
     assert_eq!(document.as_str(), expected);
     assert!(matches!(
         document.insert(&row, "id", "again", Position::End),
-        Err(Error::KeyExists { .. })
+        Err(Error::KeyExists { path: _ })
     ));
 }
 
@@ -778,23 +781,26 @@ fn edits_that_do_not_fit_are_refused_and_change_nothing() {
     let mut document = Document::parse(source).unwrap();
     assert!(matches!(
         document.replace(&root().key("flow").key("a"), &["b", "c"]),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert!(matches!(
         document.remove(&root().key("flow").key("a")),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert!(matches!(
         document.remove(&root().key("only").key("key")),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert!(matches!(
         document.push(&root().key("only"), "x"),
-        Err(Error::WrongKind { .. })
+        Err(Error::WrongKind {
+            path: _,
+            expected: _
+        })
     ));
     assert!(matches!(
         document.replace(&root().key("missing"), "x"),
-        Err(Error::NoNode { .. })
+        Err(Error::NoNode { path: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -955,7 +961,7 @@ fn an_empty_value_under_comment_lines_is_refused() {
     let mut document = Document::parse(source).unwrap();
     assert!(matches!(
         document.push(&root().key("queue"), "first"),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -1032,7 +1038,10 @@ fn a_collection_is_refused_on_the_document_marker_line() {
         doc(source).replace(&root(), &["a"]),
     ];
     for result in refused {
-        assert!(matches!(result, Err(Error::Invalid { .. })), "{result:?}");
+        assert!(
+            matches!(result, Err(Error::Invalid { message: _ })),
+            "{result:?}"
+        );
     }
     let mut document = doc(source);
     let _ = document.replace(&root(), &one);
@@ -1053,7 +1062,7 @@ fn an_empty_value_tagged_as_another_kind_is_not_filled() {
         let mut document = doc(source);
         let refused = document.push(&root().key("queue"), "first");
         assert!(
-            matches!(refused, Err(Error::TagMismatch { .. })),
+            matches!(refused, Err(Error::TagMismatch { path: _, tag: _ })),
             "{source}"
         );
         assert_eq!(document.as_str(), source);
@@ -1099,12 +1108,12 @@ fn a_reorder_that_names_a_child_twice_or_a_missing_one_is_refused() {
     let twice = [Segment::Key("a".to_owned()), Segment::Key("a".to_owned())];
     assert!(matches!(
         document.reorder(&root(), &twice),
-        Err(Error::Repeated { .. })
+        Err(Error::Repeated { path: _ })
     ));
     let missing = [Segment::Key("c".to_owned()), Segment::Key("a".to_owned())];
     assert!(matches!(
         document.reorder(&root(), &missing),
-        Err(Error::NoNode { .. })
+        Err(Error::NoNode { path: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -1122,7 +1131,7 @@ fn a_reorder_of_keys_on_a_dash_line_is_refused() {
     ];
     assert!(matches!(
         document.reorder(&root().index(0), &order),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -1179,7 +1188,7 @@ fn a_flow_list_on_several_lines_is_not_edited_item_by_item() {
     let mut document = doc(source);
     assert!(matches!(
         document.remove(&root().key("list").index(0)),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -1195,7 +1204,7 @@ fn a_reindent_that_would_leave_its_key_is_refused() {
     let mut document = doc(source);
     assert!(matches!(
         document.reindent(&root().key("outer").key("queue"), 0),
-        Err(Error::Invalid { .. })
+        Err(Error::Invalid { message: _ })
     ));
     assert_eq!(document.as_str(), source);
 }
@@ -1248,7 +1257,7 @@ fn a_node_that_keeps_its_trailing_lines_moves_with_them() {
           - id: A-2
     "};
     let rows = root().key("rows");
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     let moved = serde_json::json!({"rows": [{"id": "A-2"}, {"note": "kept\n\n"}]});
     let mut document = doc(source);
     let row = document.take(&rows.clone().index(0)).unwrap();
@@ -1290,7 +1299,7 @@ fn a_kept_scalar_whose_text_starts_with_blank_lines_moves_whole() {
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
     assert_eq!(
         read,
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         serde_json::json!({"rows": [{"id": "A-2"}, {"note": "\nkept\n\n"}]})
     );
 }
@@ -1392,7 +1401,7 @@ fn a_kept_scalar_is_replaced_with_the_blank_lines_it_owns() {
         next: 1
     "});
     document
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .replace_text(&root().key("keep"), "new\n\n", TextStyle::Auto)
         .unwrap();
     let expected = indoc! {"
@@ -1494,11 +1503,11 @@ fn a_tag_stays_only_in_front_of_a_value_it_fits() {
     let mut document = doc(source);
     assert!(matches!(
         document.replace(&root().key("port"), "abc"),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
     assert!(matches!(
         document.replace(&root().key("name"), &["a", "b"]),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
     assert_eq!(document.as_str(), source);
     document.replace(&root().key("port"), &8081).unwrap();
@@ -1545,7 +1554,7 @@ fn a_tag_in_a_flow_collection_or_at_the_root_must_fit_too() {
     for path in [root().key("ports").index(0), root().key("named").key("a")] {
         assert!(matches!(
             document.replace(&path, "abc"),
-            Err(Error::TagMismatch { .. })
+            Err(Error::TagMismatch { path: _, tag: _ })
         ));
     }
     assert_eq!(document.as_str(), source);
@@ -1566,7 +1575,7 @@ fn a_tag_in_a_flow_collection_or_at_the_root_must_fit_too() {
     let mut document = doc(source);
     assert!(matches!(
         document.replace(&root(), "abc"),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
     document.replace(&root(), &6).unwrap();
     assert_eq!(
@@ -1601,7 +1610,7 @@ fn a_tag_is_read_through_the_directives_before_the_document() {
     let mut document = doc(source);
     assert!(matches!(
         document.replace(&root().key("port"), "abc"),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
 
     let source = indoc! {"
@@ -1612,7 +1621,7 @@ fn a_tag_is_read_through_the_directives_before_the_document() {
     let mut document = doc(source);
     assert!(matches!(
         document.replace(&root().key("port"), "abc"),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
 }
 
@@ -1623,7 +1632,7 @@ fn an_item_added_after_kept_lines_leaves_them_to_their_item() {
     "});
     let notes = root().key("notes");
     document
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .push_text(&notes, "two trailing\n\n", TextStyle::Literal)
         .unwrap();
     document.push_text(&notes, "last", TextStyle::Auto).unwrap();
@@ -1631,7 +1640,7 @@ fn an_item_added_after_kept_lines_leaves_them_to_their_item() {
         .push_text(&notes, "after", TextStyle::Auto)
         .unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], ["two trailing\n\n", "last", "after"]);
 }
 
@@ -1643,12 +1652,12 @@ fn a_blank_line_between_items_is_not_added_to_kept_lines() {
     "})
     .with_spacing(Spacing::Blank);
     document
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .push_text(&notes, "kept\n\n", TextStyle::Literal)
         .unwrap();
     document.push_text(&notes, "last", TextStyle::Auto).unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], ["kept\n\n", "last"]);
 
     let mut document = doc(indoc! {"
@@ -1657,11 +1666,11 @@ fn a_blank_line_between_items_is_not_added_to_kept_lines() {
     "})
     .with_spacing(Spacing::Blank);
     document
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
         .insert_item_text(&notes, 0, "kept\n\n", TextStyle::Literal)
         .unwrap();
     let read: BTreeMap<String, Vec<String>> = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], ["kept\n\n", "last"]);
 }
 
@@ -1679,7 +1688,7 @@ fn an_item_that_keeps_its_lines_moves_with_them() {
     let item = document.take(&notes.clone().index(1)).unwrap();
     document.put(&notes, 0, &item).unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a", "c"]));
 
     let mut document = doc(indoc! {"
@@ -1693,7 +1702,7 @@ fn an_item_that_keeps_its_lines_moves_with_them() {
     let item = document.take(&notes.clone().index(1)).unwrap();
     document.put(&notes, 0, &item).unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a"]));
     assert_eq!(read["other"], 1);
 }
@@ -1714,7 +1723,7 @@ fn a_reorder_drops_the_blank_lines_a_kept_item_would_absorb() {
         .reorder(&notes, &[Segment::Index(1), Segment::Index(0)])
         .unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["notes"], serde_json::json!(["kept\n\n", "a", "c"]));
 
     let mut document = doc(indoc! {"
@@ -1763,7 +1772,7 @@ fn a_key_inserted_after_a_kept_scalar_goes_after_its_lines() {
         .insert(&root(), "new", "v", Position::After("a"))
         .unwrap();
     let read: serde_json::Value = serde_saphyr::from_str(document.as_str()).unwrap();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(read["a"], "x\n\n");
     assert_eq!(read["new"], "v");
 }
@@ -1778,7 +1787,7 @@ fn an_owned_item_includes_the_lines_its_last_scalar_keeps() {
     "};
     let document = doc(source);
     let owned = document.node(&root().index(0)).unwrap().owned();
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     assert_eq!(&source[owned.start..owned.end], "- a: |+\n    x\n\n");
 }
 
@@ -1793,7 +1802,7 @@ fn a_bare_tag_counts_as_a_string_and_a_dash_comment_is_not_a_tag() {
     let mut document = doc(source);
     assert!(matches!(
         document.replace(&root().key("key"), &8081),
-        Err(Error::TagMismatch { .. })
+        Err(Error::TagMismatch { path: _, tag: _ })
     ));
     assert_eq!(document.as_str(), source);
     document.replace(&root().key("key"), &["a"]).unwrap();

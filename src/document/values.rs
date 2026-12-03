@@ -268,13 +268,12 @@ impl Document {
             .split_whitespace()
             .filter(|token| token.starts_with('!'))
             .find(|tag| !tag_fits(tag, &handles, rendered));
-        match misfit {
-            Some(tag) => Err(Error::TagMismatch {
+        misfit.map_or(Ok(()), |tag| {
+            Err(Error::TagMismatch {
                 path: path.clone(),
                 tag: tag.to_owned(),
-            }),
-            None => Ok(()),
-        }
+            })
+        })
     }
 
     /// The tag handles in force: YAML's defaults, then each `%TAG` directive
@@ -559,10 +558,7 @@ fn resolve_tag(tag: &str, handles: &[(String, String)]) -> Option<String> {
     if let Some(verbatim) = tag.strip_prefix("!<") {
         return verbatim.strip_suffix('>').map(str::to_owned);
     }
-    let handle = match tag[1..].find('!') {
-        Some(at) => &tag[..at + 2],
-        None => "!",
-    };
+    let handle = tag[1..].find('!').map_or("!", |at| &tag[..at + 2]);
     let (_, prefix) = handles.iter().rev().find(|(name, _)| name == handle)?;
     Some(format!("{prefix}{}", &tag[handle.len()..]))
 }

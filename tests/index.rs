@@ -48,7 +48,12 @@ fn invalid_yaml_is_refused_with_its_location() {
         b: [1, 2
         c: 3
     "};
-    let Err(Error::Parse { line, .. }) = Document::parse(source) else {
+    let Err(Error::Parse {
+        line,
+        column: _,
+        message: _,
+    }) = Document::parse(source)
+    else {
         panic!("expected a parse error");
     };
     assert_eq!(line, 3);
@@ -60,7 +65,12 @@ fn an_alias_to_an_unknown_anchor_is_refused() {
         a: 1
         b: *missing
     "};
-    let Err(Error::Parse { line, .. }) = Document::parse(source) else {
+    let Err(Error::Parse {
+        line,
+        column: _,
+        message: _,
+    }) = Document::parse(source)
+    else {
         panic!("expected a parse error");
     };
     assert_eq!(line, 2);
@@ -71,7 +81,7 @@ fn carriage_returns_and_several_documents_are_refused() {
     let windows = ["a: 1", "b: 2"].join("\r\n");
     assert!(matches!(
         Document::parse(windows),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
     let stream = indoc! {"
         a: 1
@@ -80,7 +90,7 @@ fn carriage_returns_and_several_documents_are_refused() {
     "};
     assert!(matches!(
         Document::parse(stream),
-        Err(Error::Unsupported { .. })
+        Err(Error::Unsupported { path: _, what: _ })
     ));
 }
 
@@ -99,11 +109,11 @@ fn a_json_pointer_decodes_its_escapes() {
     assert_eq!(Path::from_pointer("").unwrap(), Path::root());
     assert!(matches!(
         Path::from_pointer("a"),
-        Err(Error::Pointer { .. })
+        Err(Error::Pointer { pointer: _ })
     ));
     assert!(matches!(
         Path::from_pointer("/a~2"),
-        Err(Error::Pointer { .. })
+        Err(Error::Pointer { pointer: _ })
     ));
 }
 
@@ -259,7 +269,7 @@ fn an_alias_as_a_key_is_left_out() {
 
 #[test]
 fn a_node_that_is_no_mapping_has_no_entries() {
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(YMD-014)
     let document = Document::parse("- a\n- b\n").unwrap();
     assert_eq!(keys(&document, &Path::root()), Vec::<String>::new());
     let document = Document::parse("a: 1\n").unwrap();

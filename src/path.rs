@@ -89,13 +89,13 @@ impl Path {
 
 /// A path prints as its JSON pointer.
 impl fmt::Display for Path {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for segment in &self.0 {
             match segment {
                 Segment::Key(key) => {
-                    write!(formatter, "/{}", key.replace('~', "~0").replace('/', "~1"))?;
+                    write!(f, "/{}", key.replace('~', "~0").replace('/', "~1"))?;
                 }
-                Segment::Index(index) => write!(formatter, "/{index}")?,
+                Segment::Index(index) => write!(f, "/{index}")?,
             }
         }
         Ok(())

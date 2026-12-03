@@ -710,15 +710,15 @@ impl Document {
     /// the comma before it, and the spaces after that.
     fn flow_item_start(&self, sequence: usize, k: usize) -> usize {
         let node = &self.index.nodes[sequence];
-        let after = match k.checked_sub(1) {
-            None => node.value.start + 1,
-            Some(previous) => {
+        let after = k.checked_sub(1).map_or_else(
+            || node.value.start + 1,
+            |previous| {
                 let end = self.index.nodes[node.children[previous]].value.end;
                 self.source[end..]
                     .find(',')
                     .map_or(end, |comma| end + comma + 1)
-            }
-        };
+            },
+        );
         let rest = &self.source[after..];
         after + rest.len() - rest.trim_start_matches(' ').len()
     }
@@ -842,8 +842,8 @@ impl Document {
 
 /// A document prints as its current text.
 impl fmt::Display for Document {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.source)
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.source)
     }
 }
 

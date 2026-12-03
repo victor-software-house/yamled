@@ -190,7 +190,7 @@ impl Rendered {
     /// after a dash there.
     pub(crate) fn at_root(&self, column: usize) -> String {
         match self {
-            Self::Scalar { .. } => self.after_dash(column),
+            Self::Scalar { head: _, body: _ } => self.after_dash(column),
             Self::Sequence(lines) | Self::Mapping(lines) => match lines.split_first() {
                 Some((first, rest)) => {
                     let lines: Vec<String> = iter::once(first.clone())
@@ -208,7 +208,7 @@ impl Rendered {
     pub(crate) fn inline_head(&self) -> Option<&str> {
         match self {
             Self::Scalar { head, body } if body.is_empty() => Some(head),
-            Self::Scalar { .. } | Self::Sequence(_) | Self::Mapping(_) => None,
+            Self::Scalar { head: _, body: _ } | Self::Sequence(_) | Self::Mapping(_) => None,
         }
     }
 
@@ -235,7 +235,7 @@ impl Rendered {
     /// Whether the value is a block scalar with an explicit indentation
     /// indicator, which YAML measures from the key's indentation.
     pub(crate) fn has_indicator(&self) -> bool {
-        matches!(self, Self::Scalar { head, .. }
+        matches!(self, Self::Scalar { head, body: _ }
             if head.starts_with(['>', '|']) && head.contains(|c: char| c.is_ascii_digit()))
     }
 }
@@ -265,10 +265,10 @@ pub(crate) fn value<T: Serialize + ?Sized>(
         | Style::SingleQuoted
         | Style::DoubleQuoted
         | Style::Literal
-        | Style::Folded => match read_string(&yaml) {
-            Some(decoded) => text(&decoded, TextStyle::Auto, quotes, preferred, context),
-            None => Ok(Rendered::inline(yaml.trim())),
-        },
+        | Style::Folded => read_string(&yaml).map_or_else(
+            || Ok(Rendered::inline(yaml.trim())),
+            |decoded| text(&decoded, TextStyle::Auto, quotes, preferred, context),
+        ),
     }
 }
 
@@ -577,8 +577,8 @@ impl<'de> Deserialize<'de> for Captured {
                 formatter.write_str("any scalar")
             }
 
-            fn visit_str<E: de::Error>(self, value: &str) -> Result<Captured, E> {
-                Ok(Captured::Text(value.to_owned()))
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Captured, E> {
+                Ok(Captured::Text(v.to_owned()))
             }
 
             fn visit_bool<E: de::Error>(self, _: bool) -> Result<Captured, E> {
