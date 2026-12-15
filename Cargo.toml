@@ -158,7 +158,7 @@ serde = { version = "1.0.228", default-features = false, features = [
 # into nodes with byte spans, and `scalars` makes the YAML 1.2 scalar rules
 # public. ctl-core pins the same release, so a program that uses both links one
 # serde-saphyr. Drop the fork when upstream does all six.
-serde-saphyr = { package = "vsh-serde-saphyr", version = "=0.0.6", default-features = false, features = [
+serde-saphyr = { package = "vsh-serde-saphyr", version = "=0.0.7", default-features = false, features = [
   "serialize",
   "deserialize",
 ], optional = true }
