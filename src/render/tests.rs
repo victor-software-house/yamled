@@ -270,8 +270,8 @@ fn hard() -> impl Strategy<Value = String> {
         ),
         prop::sample::select(
             &[
-                "0", "1", "7", "9", "e", "E", "x", "o", "b", "a", "f", "n", "0x", "0o", "0b",
-                "0X", "0O", "0B", "1e5", ".5", "1_0",
+                "0", "1", "7", "9", "e", "E", "x", "o", "b", "a", "f", "n", "0x", "0o", "0b", "0X",
+                "0O", "0B", "1e5", ".5", "1_0",
             ][..]
         ),
         prop::sample::select(
