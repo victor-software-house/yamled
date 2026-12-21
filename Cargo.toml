@@ -147,18 +147,18 @@ default = ["serde"]
 serde = ["dep:serde", "dep:serde-saphyr"]
 
 [dependencies]
-granit-parser = "2.0.0"
-serde = { version = "1.0.228", default-features = false, features = [
+granit-parser = "2.2.0"
+serde = { version = "1.0.230", default-features = false, features = [
   "std",
 ], optional = true }
-# serde-saphyr 2.1.1 with six patches, under its own library name: its
-# deserializer no longer formats a whole error report, snippet renderer
-# included, to tell two errors apart or to fill an alias error's message.
-# Tagged<T> gives its inner type the plain node, `located::read` reads a text
-# into nodes with byte spans, and `scalars` makes the YAML 1.2 scalar rules
-# public. ctl-core pins the same release, so a program that uses both links one
-# serde-saphyr. Drop the fork when upstream does all six.
-serde-saphyr = { package = "vsh-serde-saphyr", version = "=0.0.6", default-features = false, features = [
+# serde-saphyr 2.2.0 with source patches, under its own library name. Its
+# deserializer formats no whole error report to tell two errors apart or to
+# fill an alias error's message, and the snippet renderer and the encoding
+# tables are optional features this crate leaves off. Its PATCHES.md lists each
+# patch with the upstream change that ends it; drop the fork when all have.
+# ctl-core pins the same release, so a program that uses both links one
+# serde-saphyr.
+serde-saphyr = { package = "vsh-serde-saphyr", version = "=0.0.7", default-features = false, features = [
   "serialize",
   "deserialize",
 ], optional = true }
@@ -170,7 +170,7 @@ criterion = { version = "0.8.2", default-features = false, features = [
 indoc = "2.0.7"
 insta = { version = "1.48.0", default-features = false }
 proptest = { version = "1.11.0", default-features = false, features = ["std"] }
-serde = { version = "1.0.228", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.151", default-features = false, features = [
   "std",
 ] }

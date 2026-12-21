@@ -731,6 +731,26 @@ fn a_moved_row_keeps_blank_line_separators() {
 }
 
 #[test]
+fn a_row_moves_with_a_quoted_value_that_continues_left_of_its_key() {
+    let mut document = doc(indoc! {r#"
+        rows:
+          - title: "one
+        two"
+          - title: last
+    "#});
+    let rows = root().key("rows");
+    let row = document.take(&rows.clone().index(0)).unwrap();
+    document.put(&rows, 1, &row).unwrap();
+    let expected = indoc! {r#"
+        rows:
+          - title: last
+          - title: "one
+          two"
+    "#};
+    assert_eq!(document.as_str(), expected);
+}
+
+#[test]
 fn taking_the_only_item_leaves_an_empty_list() {
     let mut document = doc(indoc! {"
         queue:
@@ -1519,6 +1539,26 @@ fn a_tag_stays_only_in_front_of_a_value_it_fits() {
         ports: !!seq
           - 2
           - 3
+    "};
+    assert_eq!(document.as_str(), expected);
+}
+
+#[test]
+fn an_integer_past_64_bits_fits_a_float_tag_and_not_an_int_tag() {
+    let source = indoc! {"
+        count: !!int 1
+        size: !!float 1.5
+    "};
+    let large = u128::from(u64::MAX) + 1;
+    let mut document = doc(source);
+    assert!(matches!(
+        document.replace(&root().key("count"), &large),
+        Err(Error::TagMismatch { path: _, tag: _ })
+    ));
+    document.replace(&root().key("size"), &large).unwrap();
+    let expected = indoc! {"
+        count: !!int 1
+        size: !!float 18446744073709551616
     "};
     assert_eq!(document.as_str(), expected);
 }

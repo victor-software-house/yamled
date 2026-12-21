@@ -51,10 +51,10 @@
 //! A caller that needs only the line and column of a path, such as a schema
 //! error reporter, depends on `yamled` with `default-features = false`.
 //!
-//! [`vsh-serde-saphyr`] is serde-saphyr 2.1.1 with two patches, under the
-//! library name `serde_saphyr`. Its deserializer builds no error report
-//! through the snippet renderer, so a program that reads values through
-//! yamled does not link it.
+//! [`vsh-serde-saphyr`] is serde-saphyr 2.2.0 with source patches, under the
+//! library name `serde_saphyr`. Its snippet renderer is an optional feature
+//! that yamled leaves off, so a program that reads values through yamled does
+//! not link it.
 //!
 //! [`granit-parser`]: https://docs.rs/granit-parser
 //! [`serde-saphyr`]: https://docs.rs/serde-saphyr
