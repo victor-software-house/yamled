@@ -156,7 +156,7 @@ locally with `mise run template:check`. Turn a template piece off with
 `serde` (default) adds the edits that write a value (`replace`, `insert`,
 `push`, `insert_item`, and their `_text` forms) and pulls `serde` and
 `serde-saphyr`. serde-saphyr comes as the `vsh-serde-saphyr` package:
-2.1.1 with two patches, so deserializing never runs the snippet renderer.
+2.2.0 with source patches, whose snippet renderer is a feature left off here.
 Without it the crate needs `granit-parser` alone: the location index,
 `remove`, `take`, `put`, `reorder`, and `reindent`. Anything new that
 needs a serializer goes under `serde`; `check:features` lints the crate

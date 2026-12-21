@@ -560,7 +560,9 @@ fn read_scalar(yaml: &str) -> Option<Captured> {
 /// What a scalar was read as, keeping the text of a string.
 enum Captured {
     Text(String),
+    /// An integer of at most 64 bits, the width the reader holds `!!int` to.
     Int,
+    /// A float, or an integer past 64 bits, which fits `!!float` alone.
     Float,
     Bool,
     Null,
@@ -591,6 +593,14 @@ impl<'de> Deserialize<'de> for Captured {
 
             fn visit_u64<E: de::Error>(self, _: u64) -> Result<Captured, E> {
                 Ok(Captured::Int)
+            }
+
+            fn visit_i128<E: de::Error>(self, _: i128) -> Result<Captured, E> {
+                Ok(Captured::Float)
+            }
+
+            fn visit_u128<E: de::Error>(self, _: u128) -> Result<Captured, E> {
+                Ok(Captured::Float)
             }
 
             fn visit_f64<E: de::Error>(self, _: f64) -> Result<Captured, E> {

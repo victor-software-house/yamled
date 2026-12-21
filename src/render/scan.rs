@@ -1,8 +1,8 @@
 //! One pass over a string's bytes that decides how it can be written, with
 //! no parse.
 //!
-//! The rules are the family reader's: granit-parser 2.0.0's plain-scalar
-//! scanner, and serde-saphyr 2.0.0's resolution of a plain scalar with
+//! The rules are the family reader's: granit-parser 2.2.0's plain-scalar
+//! scanner, and serde-saphyr 2.2.0's resolution of a plain scalar with
 //! `strict_booleans`. serde-saphyr's own `is_plain_value_safe` (MIT OR
 //! Apache-2.0) showed the shape. These rules depart from it where it quotes
 //! text this reader keeps as a string, such as `inf`. The differential tests
@@ -169,8 +169,9 @@ fn reads_as_string(text: &str) -> bool {
 ///
 /// An integer has an optional sign, then decimal digits with no leading
 /// zero, or `0x`, `0o`, or `0b` and digits of that radix, with single
-/// underscores between digits, and fits `u64`, or `i64` with a `-`. A
-/// float is `.inf` or `.nan` with an optional sign, in any case, or a
+/// underscores between digits, and fits `u128`, or `i128` with a `-`. An
+/// uppercase prefix, as in `0X1F`, makes the text a string. A float is
+/// `.inf` with an optional sign or `.nan` with none, in any case, or a
 /// numeral Rust's `f64` parser accepts. A numeral that overflows `f64` is
 /// still a float when a digit leads it; one that starts at the dot is a
 /// string, so only that rare shape is parsed to find out.
@@ -181,14 +182,14 @@ fn number(text: &str) -> bool {
         [b'+', rest @ ..] => (false, rest),
         _ => (false, bytes),
     };
-    if unsigned.eq_ignore_ascii_case(b".inf") || unsigned.eq_ignore_ascii_case(b".nan") {
+    if unsigned.eq_ignore_ascii_case(b".inf") || bytes.eq_ignore_ascii_case(b".nan") {
         return true;
     }
     if let [b'0', radix, digits @ ..] = unsigned {
         let radix = match radix {
-            b'x' | b'X' => Some(16),
-            b'o' | b'O' => Some(8),
-            b'b' | b'B' => Some(2),
+            b'x' => Some(16),
+            b'o' => Some(8),
+            b'b' => Some(2),
             _ => None,
         };
         if let Some(radix) = radix {
@@ -202,8 +203,8 @@ fn number(text: &str) -> bool {
 /// Whether `digits` in `radix` is an integer that fits: at least one digit,
 /// and each underscore between two digits.
 fn integer(digits: &[u8], radix: u32, negative: bool) -> bool {
-    let limit = if negative { 1 << 63 } else { u64::MAX };
-    let mut value: u64 = 0;
+    let limit = if negative { 1 << 127 } else { u128::MAX };
+    let mut value: u128 = 0;
     let mut any = false;
     for (at, &byte) in digits.iter().enumerate() {
         if byte == b'_' {
@@ -219,8 +220,8 @@ fn integer(digits: &[u8], radix: u32, negative: bool) -> bool {
             return false;
         };
         let Some(next) = value
-            .checked_mul(u64::from(radix))
-            .and_then(|value| value.checked_add(u64::from(digit)))
+            .checked_mul(u128::from(radix))
+            .and_then(|value| value.checked_add(u128::from(digit)))
             .filter(|&value| value <= limit)
         else {
             return false;
