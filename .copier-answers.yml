@@ -11,9 +11,7 @@ clippy_disallowed_types: []
 default_branch: main
 deny_bans: []
 deny_ignore: []
-deny_licenses:
--   license: BSD-3-Clause
-    reason: encoding_rs, which serde-saphyr pulls in
+deny_licenses: []
 feature_sets:
 - serde
 generated_paths: []
