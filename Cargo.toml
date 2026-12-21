@@ -147,7 +147,7 @@ default = ["serde"]
 serde = ["dep:serde", "dep:serde-saphyr"]
 
 [dependencies]
-granit-parser = "2.0.0"
+granit-parser = "3.0.0"
 serde = { version = "1.0.228", default-features = false, features = [
   "std",
 ], optional = true }
