@@ -1,5 +1,17 @@
 # Changelog
 
+## yamled [0.0.15](https://github.com/victor-software-house/yamled/compare/v0.0.14...v0.0.15) - 2026-12-21
+
+- yamled takes granit-parser 2.2.0, and the `serde` feature takes vsh-serde-saphyr 0.0.7, the releases ctl-core 0.9.0-rc.7 pins, so a program that depends on both links one YAML parser.
+  The `serde` feature no longer pulls in the snippet renderer or the text encoding tables ([`d8375ea`](https://github.com/victor-software-house/yamled/commit/d8375ea1b44de9fd72cbd1bdec07a833c7ac14c0)).
+
+  The new reader resolves a few scalars differently, and yamled still writes a string plain exactly when that reader reads it back as the string:
+
+  - A string with an uppercase radix prefix, such as `0X1F`, or a signed not-a-number, such as `-.nan`, is now written plain instead of quoted.
+  - An integer from 65 to 128 bits written with underscores or a radix prefix, such as `1_0000_0000_0000_0000_0000` or `0x1_0000_0000_0000_0000`, now reads as a number, so a string with that text is quoted.
+
+  `Document::parse` now accepts a quoted scalar whose next line starts left of its key, or with a tab.
+
 ## yamled 0.0.14
 
 - The `serde` feature takes vsh-serde-saphyr 0.0.6, the release ctl-core 0.8.0-rc.2 pins.
