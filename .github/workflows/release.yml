@@ -1,16 +1,16 @@
 name: Release
 
 # verctl's reusable release workflow, on every push to main and on demand.
-# It plans every version commit not yet fully released and publishes each at
-# that commit, whatever main's HEAD is now, then opens or updates the Version
-# PR on verctl/release/main. Only the operator merges the Version PR.
+# It releases the version on the run's commit when its release is incomplete,
+# then opens or updates the Version PR on verctl/release/main. Only the
+# operator merges the Version PR.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 # One release run at a time. A newer run waits instead of cancelling one that
-# may be publishing; it plans every unreleased version commit, so the queued
+# may be publishing; it plans the version its own commit has, so the queued
 # run covers what any skipped one would have. The "-caller" part keeps this
 # group apart from the called workflow's own group.
 concurrency:
@@ -24,8 +24,9 @@ jobs:
     permissions:
       contents: write # tags, Releases, and verctl/release/main without the App
       pull-requests: write # the Version PR without the App
-      id-token: write # crates.io trusted publishing
-    uses: victor-software-house/verctl/.github/workflows/release.yml@e06503d01ceb0b04ba50e2d234583f002db22951 # v0.8.6-rc.5
+      id-token: write # crates.io trusted publishing and the release mirror
+      attestations: write # the called workflow's asset and publish jobs request it
+    uses: victor-software-house/verctl/.github/workflows/release.yml@d075432b3a0de6dd282c2c6065cc518a2dbe9399 # v0.10.0-rc.14
     with:
       mise-version: 2026.11.16
       mise-env: ci,release
@@ -35,3 +36,5 @@ jobs:
     secrets:
       app-client-id: ${{ secrets.CHANGESET_VERSION_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.CHANGESET_VERSION_APP_PRIVATE_KEY }}
+      release-mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+      release-mirror-ci-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}

@@ -48,13 +48,13 @@ Multiline strings use `indoc!` and `formatdoc!`. No `concat!`, and no escaped
 A human writes `.changeset/*.md` on the same PR that ships the behaviour. Every
 changeset is a `patch` bump; do not write `minor` or `major` until the operator
 decides otherwise. Never hand-edit a version or `CHANGELOG.md`. Declarations
-live in [`.ctl/ver.yaml`](.ctl/ver.yaml). `.github/workflows/release.yml` calls
-verctl's reusable release workflow on every push to `main`: it publishes each
-version commit not yet released to crates.io, then opens the Version PR on
-`verctl/release/main`. Only the operator merges the Version PR, so no release
-happens on its own. Bump its pin with the verctl pin in
-`mise.release.toml` and the `ver` include in `mise.toml`. `verify` runs
-`check:versions`, which fails a pull request that edits a version by hand.
+live in [`.config/ver.yaml`](.config/ver.yaml).
+`.github/workflows/release.yml` calls verctl's reusable release workflow on
+every push to `main`: it releases the version on that commit when crates.io or
+GitHub lacks it, then opens the Version PR on `verctl/release/main`. Only the
+operator merges the Version PR, so no release happens on its own. Bump its pin
+with the verctl pin in `mise.release.toml`. `verify` runs `check:versions`,
+which fails a pull request that edits a version by hand.
 
 ## Checks
 
