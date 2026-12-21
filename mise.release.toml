@@ -1,5 +1,5 @@
-# Loaded when MISE_ENV contains `release`: the published verctl tarball. The
-# `ver` task the release workflow runs is in mise.toml.
+# Loaded when MISE_ENV contains `release`: the release workflow. Bump the pin
+# together with the workflow's pin.
 
 [tools]
-"github:victor-software-house/verctl" = "0.8.6-rc.5"
+"github:victor-software-house/verctl" = "0.10.0-rc.14"
