@@ -35,11 +35,11 @@ rust = [
   { version = "nightly-2026-11-01", profile = "minimal", components = "rustfmt" },
 ]
 mr-boxington = "1.31.0"
-"github:EmbarkStudios/cargo-deny" = "0.21.0"
+"github:EmbarkStudios/cargo-deny" = "0.22.3"
 "github:bnjbvr/cargo-machete" = "0.10.1"
-"github:obi1kenobi/cargo-semver-checks" = "0.51.0"
+"github:obi1kenobi/cargo-semver-checks" = "v0.52.0"
 jq = "1.8.2"
-bun = "1.4.4"
+bun = "1.5.0"
 
 # The shared Rust tasks read their toolchains from here and name none.
 [env]
