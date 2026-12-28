@@ -231,6 +231,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "granit-parser"
+version = "3.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0c0c9c8d86604ffb2ea33fd74af1c56902afeabd6570996f27088cd56cbcdaec"
+dependencies = [
+ "smallvec",
+]
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -611,7 +620,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4a2dbf1e961e945a3edb6700e0b08edb3ec1bb0c14ef2aca9a61010ea723a80"
 dependencies = [
  "base64",
- "granit-parser",
+ "granit-parser 2.2.0",
  "nohash-hasher",
  "serde_core",
  "smallvec",
@@ -694,7 +703,7 @@ name = "yamled"
 version = "0.0.15"
 dependencies = [
  "criterion",
- "granit-parser",
+ "granit-parser 3.1.1",
  "indoc",
  "insta",
  "proptest",
